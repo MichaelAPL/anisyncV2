@@ -473,7 +473,10 @@ tests per screen configuration (Playwright).
 2. [ ] **Domain `anisynchub.com`:** add the zone to Cloudflare, set the tunnel's public hostname, export
    `ANISYNC_DOMAIN=anisynchub.com`, and register `https://anisynchub.com/auth/<provider>/callback` with MAL and AniList.
    Turn on Cloudflare Email Routing for `support@anisynchub.com` → the Proton inbox and send a test mail, then set
-   `SUPPORT_EMAIL` in production.
+   `SUPPORT_EMAIL` in production. Free Proton plan for now, so replies come from the `@proton.me` address (user,
+   2026-12-17). If the project grows, move the domain to Proton's custom-domain feature so replies come from
+   `support@`: turn Email Routing off first (both need the domain's MX records), and keep Proton's DKIM CNAMEs
+   "DNS only" in Cloudflare.
 3. [ ] **First deploy** (`docs/deploy.md`), with sign-up closed (`SIGNUP_ALLOWLIST`). Right after it: check the Kitsu login
    and one full sync, because the new `AniSyncHub/0.1 (+repo URL)` User-Agent has not been tried against a real provider (Kitsu's
    bot protection refused the default agent before).
