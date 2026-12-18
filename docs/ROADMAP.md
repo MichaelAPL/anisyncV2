@@ -44,6 +44,15 @@ Update this file at the end of every working session. Work the phases in order; 
   admin-titles spec failed (it failed before the rename too). It now uses ids no other spec uses.
 - Known flake: `a11y.spec.ts` "signed-in pages" could hit its 60 s limit (2 of 6 runs); fixed 2026-11-24 by splitting it per page.
 
+**2026-12-17**
+- New dev machine set up (uv, Postgres, `.env`, seed). Backend 589 tests and frontend 86 passed before any change.
+- **Support email** (`SUPPORT_EMAIL`, one plain address, refused otherwise): `/api/site` serves it; the privacy page's
+  Contact section and a footer "Contact" link use it as a `mailto:` link; nothing (and no placeholder) while empty.
+  The address is meant to be `support@anisynchub.com`, forwarded to a Proton inbox by Cloudflare Email Routing (user,
+  2026-12-17). The test setup now pins `DONATION_URL`, `SUPPORT_EMAIL`, `SENTRY_DSN`, `ADMIN_USER_IDS` and
+  `SIGNUP_ALLOWLIST` to empty, because the tests read `backend/.env` and a developer's values there broke them (or, for
+  Sentry, would have sent test errors). Backend 596, frontend 88; layout and a11y browser specs pass with both links set.
+
 ## Not verified yet
 
 - Writes to MAL as a *mirror* (MAL has only been the master so far). AniList and Kitsu writes, the MAL and AniList OAuth round trips
@@ -463,6 +472,8 @@ tests per screen configuration (Playwright).
    The beta tests writes to a real MAL account. If MAL objects, switch MAL to master-only (no writes to MAL).
 2. [ ] **Domain `anisynchub.com`:** add the zone to Cloudflare, set the tunnel's public hostname, export
    `ANISYNC_DOMAIN=anisynchub.com`, and register `https://anisynchub.com/auth/<provider>/callback` with MAL and AniList.
+   Turn on Cloudflare Email Routing for `support@anisynchub.com` → the Proton inbox and send a test mail, then set
+   `SUPPORT_EMAIL` in production.
 3. [ ] **First deploy** (`docs/deploy.md`), with sign-up closed (`SIGNUP_ALLOWLIST`). Right after it: check the Kitsu login
    and one full sync, because the new `AniSyncHub/0.1 (+repo URL)` User-Agent has not been tried against a real provider (Kitsu's
    bot protection refused the default agent before).
@@ -573,7 +584,9 @@ tests per screen configuration (Playwright).
 - [ ] Provider logos: MAL §17 bars its marks "in or as part of" apps beyond source attribution, and AniList/Kitsu
       publish no logo guidelines. Use the colored monogram chips; ask each provider for written permission before
       ever showing their logos.
-- [x] Donation link (one-off only, see Decisions) and footer: non-affiliation line + dataset attribution naming both anime-offline-database projects (ODbL 1.0). *(Footer done; the link appears once `DONATION_URL` is set. Platform still to choose, see Open questions.)*
+- [x] Donation link (one-off only, see Decisions) and footer: non-affiliation line + dataset attribution naming both anime-offline-database projects (ODbL 1.0). *(Footer done; the link appears once `DONATION_URL` is set. Platform still to choose, see Open questions. The
+      footer and privacy page also show `SUPPORT_EMAIL` once set, the contact for deletion requests (MAL §3(e)) and
+      abuse reports (§4(c)).)*
 
 ## Possible future providers (verify each before committing)
 

@@ -19,6 +19,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 const ul = { paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 } as const
 
 export function Privacy() {
+  const { data: site } = useSite()
   return (
     <>
       <PublicHeader />
@@ -52,7 +53,13 @@ export function Privacy() {
             <a href="https://github.com/manami-project/anime-offline-database">manami-project anime-offline-database</a>. Both are available under the ODbL 1.0 licence.
           </p>
         </Section>
-        <Section title="Contact"><p className="body-l">Questions or deletion requests: [CONTACT EMAIL]</p></Section>
+        {site?.support_email && (
+          <Section title="Contact">
+            <p className="body-l">
+              Questions, deletion requests or abuse reports: <a href={`mailto:${site.support_email}`}>{site.support_email}</a>
+            </p>
+          </Section>
+        )}
       </main>
       <Footer />
     </>

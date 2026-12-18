@@ -388,4 +388,20 @@ describe('footer', () => {
     renderRoute('/privacy')
     expect(await screen.findByRole('link', { name: /donate/i })).toHaveAttribute('href', 'https://ko-fi.com/anisync')
   })
+
+  it('shows no contact address, and no placeholder, until one is configured', async () => {
+    stubApi({}, { me: null })
+    renderRoute('/privacy')
+    expect(await screen.findByText(/not affiliated with myanimelist/i)).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /contact/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /@/ })).not.toBeInTheDocument()
+    expect(screen.queryByText(/\[contact email\]/i)).not.toBeInTheDocument()
+  })
+
+  it('links the configured support address in the footer and on the privacy page', async () => {
+    stubApi({ 'GET /api/site': { ...SITE, support_email: 'support@anisynchub.com' } }, { me: null })
+    renderRoute('/privacy')
+    expect(await screen.findByRole('link', { name: 'Contact' })).toHaveAttribute('href', 'mailto:support@anisynchub.com')
+    expect(screen.getByRole('link', { name: 'support@anisynchub.com' })).toHaveAttribute('href', 'mailto:support@anisynchub.com')
+  })
 })

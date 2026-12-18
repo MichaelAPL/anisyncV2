@@ -48,6 +48,7 @@ export interface Site {
   banner_level: string
   updated_at: string
   donation_url: string | null
+  support_email: string | null
 }
 
 export interface Change {

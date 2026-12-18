@@ -50,6 +50,7 @@ export function Footer() {
         <a href="https://github.com/manami-project/anime-offline-database">manami-project</a> anime-offline-database (ODbL 1.0)
       </span>
       <Link to="/privacy">Privacy</Link>
+      {site?.support_email && <a href={`mailto:${site.support_email}`}>Contact</a>}
       {site?.donation_url && (
         <a href={site.donation_url} target="_blank" rel="noopener noreferrer">
           Donate (one-off)
