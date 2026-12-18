@@ -70,6 +70,9 @@ env:
     # Not secret, but changed often during the closed beta without a commit.
     - SIGNUP_ALLOWLIST
     - ADMIN_USER_IDS
+    # Not secret either: the footer and privacy page show them; nothing is shown while empty.
+    - SUPPORT_EMAIL
+    - DONATION_URL
 
 accessories:
   db:

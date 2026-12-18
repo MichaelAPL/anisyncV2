@@ -116,6 +116,11 @@ Sign-in starts **closed**: only provider accounts listed in `SIGNUP_ALLOWLIST` c
 
 Add testers the same way, always by `provider:id`: usernames can be renamed, so they are never matched.
 
+Set `ANISYNC_SUPPORT_EMAIL` (e.g. `support@anisynchub.com`, once mail to it arrives) before opening sign-up: the privacy
+page has no Contact section without it, and it is where deletion requests and abuse reports go. `ANISYNC_DONATION_URL`
+(https, one-off donations only) adds the footer's donate link. Both are optional for the app to start and take a
+`kamal deploy` to change.
+
 ## 6. Checks after the first deploy
 
 - **No open ports**: on the server, `ss -tlnp` and `docker ps --format '{{.Names}} {{.Ports}}'` show no `0.0.0.0` or `[::]` listener except Tailscale.
