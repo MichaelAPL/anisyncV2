@@ -370,8 +370,7 @@ async def test_the_donation_link_is_off_until_a_url_is_configured(client, monkey
     try:
         assert (await client.get("/api/site")).json()["donation_url"] == "https://ko-fi.com/anisync"
     finally:
-        monkeypatch.delenv("DONATION_URL")
-        get_settings.cache_clear()
+        get_settings.cache_clear()  # monkeypatch puts the variable back afterwards
 
 
 def test_a_donation_link_must_be_https(monkeypatch):
@@ -381,3 +380,35 @@ def test_a_donation_link_must_be_https(monkeypatch):
 
     with pytest.raises(ValidationError, match="DONATION_URL"):
         Settings(donation_url="http://ko-fi.com/anisync")
+
+
+async def test_the_support_email_is_off_until_an_address_is_configured(client, monkeypatch):
+    from anisync.config import get_settings
+
+    assert (await client.get("/api/site")).json()["support_email"] is None
+    monkeypatch.setenv("SUPPORT_EMAIL", "support@anisynchub.com")
+    get_settings.cache_clear()
+    try:
+        assert (await client.get("/api/site")).json()["support_email"] == "support@anisynchub.com"
+    finally:
+        get_settings.cache_clear()  # monkeypatch puts the variable back afterwards
+
+
+@pytest.mark.parametrize(
+    "address",
+    [
+        "support",  # no domain
+        "support@anisynchub",  # no top-level domain
+        "Support <support@anisynchub.com>",  # a display name, not a plain address
+        "support@anisynchub.com?subject=hi",  # would add mailto parameters
+        "support@anisynchub.com, other@example.com",  # more than one
+        "mailto:support@anisynchub.com",
+    ],
+)
+def test_a_support_email_must_be_one_plain_address(monkeypatch, address):
+    from pydantic import ValidationError
+
+    from anisync.config import Settings
+
+    with pytest.raises(ValidationError, match="SUPPORT_EMAIL"):
+        Settings(support_email=address)

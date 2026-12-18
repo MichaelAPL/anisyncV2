@@ -1,8 +1,11 @@
+import re
 from functools import lru_cache
 
 from pydantic import PrivateAttr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# One plain email address: no display name, no mailto: parameters, no list.
+_PLAIN_EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 DEV_SESSION_SECRET = "dev-only-change-me"  # noqa: S105 (a development default; production refuses it)
 
 
@@ -53,6 +56,9 @@ class Settings(BaseSettings):
     # One-off donation page linked from the footer; no link while empty. One-off only: no monthly tiers or goals
     # (see ROADMAP → Decisions, funding).
     donation_url: str = ""
+    # Address for questions, deletion requests and abuse reports, shown on the privacy page and in the footer; none
+    # while empty. One plain address (it becomes a mailto: link).
+    support_email: str = ""
 
     # Error reporting (Sentry); off while empty.
     sentry_dsn: str = ""
@@ -96,6 +102,12 @@ class Settings(BaseSettings):
     def _donation_url_is_https(self) -> "Settings":
         if self.donation_url and not self.donation_url.startswith("https://"):
             raise ValueError("DONATION_URL must be an https:// address")
+        return self
+
+    @model_validator(mode="after")
+    def _support_email_is_one_address(self) -> "Settings":
+        if self.support_email and not _PLAIN_EMAIL.fullmatch(self.support_email):
+            raise ValueError("SUPPORT_EMAIL must be one plain address, like support@example.com")
         return self
 
     @model_validator(mode="after")

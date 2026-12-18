@@ -28,6 +28,12 @@ os.environ.update(
     ANILIST_CLIENT_SECRET="anilist-test-secret",
     KITSU_CLIENT_ID="",
     KITSU_CLIENT_SECRET="",
+    # Settings a developer may have in backend/.env that would change what the tests see (or, for Sentry, send).
+    DONATION_URL="",
+    SUPPORT_EMAIL="",
+    SENTRY_DSN="",
+    ADMIN_USER_IDS="",
+    SIGNUP_ALLOWLIST="",
 )
 
 import httpx  # noqa: E402

@@ -39,6 +39,7 @@ class SiteOut(BaseModel):
     banner_level: str
     updated_at: datetime
     donation_url: str | None  # one-off donation page for the footer; null = show no link
+    support_email: str | None  # contact address for the privacy page and footer; null = show none
 
 
 @router.get("/providers")
@@ -70,6 +71,7 @@ async def site(session: Session) -> SiteOut:
         banner_level=row.banner_level,
         updated_at=row.updated_at,
         donation_url=get_settings().donation_url or None,
+        support_email=get_settings().support_email or None,
     )
 
 
