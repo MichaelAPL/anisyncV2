@@ -11,3 +11,5 @@ htmlcov/
 
 # Compound Engineering scratch space
 .context/compound-engineering/
+# Compound Engineering per-machine overrides (the shared config.yaml is tracked)
+.compound-engineering/config.local.yaml
