@@ -96,8 +96,13 @@ Name them so they are clearly unofficial (see ROADMAP → Decisions, branding).
 ```bash
 export ANISYNC_HOST=<tailnet name> ANISYNC_DOMAIN=<public hostname>
 # …and every ANISYNC_* secret from .kamal/secrets
+kamal accessory boot all
 kamal setup
 ```
+
+Boot the accessories first: `kamal setup` runs the pre-deploy hook (migrations) before it boots them, so on a new
+server the hook would find no database. The hook waits for Postgres to finish creating its roles, and stops with this
+hint if the database container is missing.
 
 `kamal setup` installs Docker if needed, starts the accessories (the database creates its roles from `deploy/postgres-init/` on first start), builds and delivers the image, and runs `.kamal/hooks/pre-deploy`. That hook:
 

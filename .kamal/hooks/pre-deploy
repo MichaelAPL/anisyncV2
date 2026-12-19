@@ -28,6 +28,21 @@ superuser_sql() { remote docker exec -i "$db_container" psql -v ON_ERROR_STOP=1 
 echo "pre-deploy: checking that ${image} is on ${host}"
 remote docker image inspect "$image" >/dev/null
 
+# `kamal setup` runs this hook before it boots the accessories, so on a new server the database isn't there yet
+# (docs/deploy.md: boot the accessories first). On a fresh start Postgres also needs a few seconds to create the roles;
+# it listens on TCP only once that is done (the init server uses the socket alone), hence -h 127.0.0.1.
+if [ -z "$(remote docker ps -q --filter "name=^${db_container}\$")" ]; then
+  echo "pre-deploy: the ${db_container} container isn't running. On a new server run \`kamal accessory boot all\`" \
+    "before \`kamal setup\`; otherwise \`kamal accessory boot db\`." >&2
+  exit 1
+fi
+echo "pre-deploy: waiting for the database"
+for _ in $(seq 1 30); do
+  if remote docker exec "$db_container" pg_isready -q -h 127.0.0.1 -U postgres -d anisync; then break; fi
+  sleep 2
+done
+remote docker exec "$db_container" pg_isready -q -h 127.0.0.1 -U postgres -d anisync
+
 echo "pre-deploy: alembic upgrade head"
 migrator alembic upgrade head
 
