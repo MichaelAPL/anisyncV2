@@ -132,13 +132,15 @@ page has no Contact section without it, and it is where deletion requests and ab
 
 ## 6. Checks after the first deploy
 
-- **No open ports**: on the server, `ss -tlnp` and `docker ps --format '{{.Names}} {{.Ports}}'` show no `0.0.0.0` or `[::]` listener except Tailscale.
+- **No open ports**: on the server, `ss -tlnp` and `docker ps --format '{{.Names}} {{.Ports}}'` show no `0.0.0.0` or `[::]` listener except Tailscale and `sshd` (sshd listens on every address, but the provider firewall and UFW drop port 22 from anywhere but Tailscale; binding it to the Tailscale address would lock you out whenever Tailscale is down). From outside the tailnet, nothing may answer on the public IPv4 or IPv6 address.
 - **Real visitor IPs**: run `curl -H 'X-Forwarded-For: 1.2.3.4' https://ANISYNC_DOMAIN/api/providers` and find the request in `kamal app logs`. The access line must show your real public IP, never `1.2.3.4` and never a `172.30.x.x` address.
 - **Headers**: `curl -sI https://ANISYNC_DOMAIN/` shows `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`.
-- **Health alerting**: `kamal app stop`, confirm the uptime monitor alerts, then `kamal app boot`.
+- **Health alerting**: `kamal app stop`, confirm the uptime monitor alerts, then `kamal app boot`. `boot` starts the image under the name `anisync-web-latest`; run `kamal rollback <current version>` (or redeploy) afterwards so the container carries its version again.
 - **Sentry scrubbing**: open `https://ANISYNC_DOMAIN/auth/mal/callback?code=abc&state=xyz`. A bad state is a normal sign-in failure (a redirect, nothing logged), so it sends no event; it must not show up in Sentry at all. To prove events arrive and are scrubbed, raise one through the app's own setup inside the web container: `docker exec <web container> python -c 'import sentry_sdk; from anisync.config import get_settings; from anisync import sentry; sentry.init(get_settings().sentry_dsn); sentry_sdk.capture_exception(RuntimeError("Sentry test callback?code=abc&state=xyz access_token=fake")); sentry_sdk.flush(10)'`. In Sentry the event must read `code=[redacted]&state=[redacted] access_token=[redacted]`, with no cookies, headers or request body. In the Sentry project's Security & Privacy settings, keep Data Scrubber, default scrubbers and "Prevent storing of IP addresses" on.
 - **Database roles**: `docker exec -it anisync-db psql -U anisync_app -d anisync -c 'CREATE TABLE x (id int)'` must fail. `docker inspect anisync-web-<version>` and the backup container must show no `anisync_owner` credentials.
-- **Rollback**: `kamal rollback <previous version>` must succeed; the hook skips migrations on rollback.
+- **Rollback**: `kamal rollback <previous version>` must succeed; the hook skips migrations on rollback. Kamal doesn't print hook output, so check the hook's run time (milliseconds, no SSH) and that `alembic_version` didn't change, then roll forward with `kamal rollback <current version>`.
+
+First run: 2026-12-19, all checks passed.
 
 ## 7. Everyday operations
 

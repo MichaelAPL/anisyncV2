@@ -97,6 +97,15 @@ Update this file at the end of every working session. Work the phases in order; 
   instead of Google Fonts, so no visitor's IP address reaches Google. The browser tests fail on any request to Google
   Fonts (checked by putting the old link back). Checked in Chrome on the built app: the bundled font is the one used, and no
   other host is contacted.
+- **Section 6 checks of `docs/deploy.md` passed** (2026-12-19): nothing answers on the public IPv4 or IPv6 address
+  (only sshd listens on all addresses, dropped by both firewalls); a forged `X-Forwarded-For` is ignored and the real
+  visitor IP logged; anti-framing headers present; Sentry scrubbing; the app's database role can't create tables and the
+  backup role only reads, and no container holds owner credentials; stopping the app made all four UptimeRobot monitors
+  alert by email and phone (about 6 minutes down); `kamal rollback` to the previous version and forward again worked in
+  about 7 s each, without running migrations. The `/api/health` monitor stayed DOWN about 6 minutes after the app was
+  back, until its method was set to GET: the app answers `HEAD` on API routes with 404 (only GET is routed; the frontend
+  catch-all answers the rest under `/api` with 404). Whether that monitor had been sending HEAD is not certain. Possible
+  follow-up: answer HEAD on `/api/health`.
 - **kamal-proxy logs query strings, OAuth `code` and `state` included** (checked 2026-12-19): v0.10.5, the newest
   release, writes `r.URL.RawQuery` into every request line with no option to turn it off. Left as is for now: a logged
   code is useless, because it is single-use, exchanged within a second, and the exchange also needs the PKCE verifier
@@ -530,8 +539,8 @@ tests per screen configuration (Playwright).
    2026-12-17). If the project grows, move the domain to Proton's custom-domain feature so replies come from
    `support@`: turn Email Routing off first (both need the domain's MX records), and keep Proton's DKIM CNAMEs
    "DNS only" in Cloudflare.
-3. [x] **First deploy** (`docs/deploy.md`), with sign-up closed (`SIGNUP_ALLOWLIST`). *(Done 2026-12-18. Still to do: the
-   Cloudflare settings of `docs/deploy.md` section 3, the checks in section 6, and letting yourself in by allowlist.)* Right after it: check the Kitsu login
+3. [x] **First deploy** (`docs/deploy.md`), with sign-up closed (`SIGNUP_ALLOWLIST`). *(Done 2026-12-18; Cloudflare settings,
+   allowlist sign-in and the section 6 checks done by 2026-12-19.)* Right after it: check the Kitsu login
    and one full sync, because the new `AniSyncHub/0.1 (+repo URL)` User-Agent has not been tried against a real provider (Kitsu's
    bot protection refused the default agent before).
 4. [ ] **Restore drill** (`deploy/backup/restore-drill.sh`) and the monitoring accounts (Sentry, uptime check). *(Restore
