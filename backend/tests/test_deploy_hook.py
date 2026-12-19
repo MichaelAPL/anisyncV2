@@ -23,9 +23,12 @@ exec bash -c "$*"
 """
 
 FAKE_DOCKER = """#!/usr/bin/env bash
-# Record each call's arguments exactly as received, then answer the hook's two SQL probes.
+# Record each call's arguments exactly as received, then answer the hook's probes: the database container is running
+# (unless DB_CONTAINER=missing), accepts connections, and the two SQL checks.
 { printf '%s\\n' "$@"; echo '---'; } >> "$DOCKER_LOG"
 case "$*" in
+  ps\ *) [[ ${DB_CONTAINER:-} == missing ]] || echo 0123456789ab ;;
+  *pg_isready*) exit 0 ;;
   *procrastinate_jobs*) echo t ;;
   *"FROM media"*) echo 42 ;;
 esac
@@ -66,8 +69,17 @@ def test_sql_reaches_psql_intact_through_ssh(tmp_path):
     assert result.returncode == 0, result.stderr
     sql_args = [call[call.index("-tAc") + 1] for call in calls if "-tAc" in call]
     assert sql_args == ["SELECT to_regclass('public.procrastinate_jobs') IS NOT NULL", "SELECT count(*) FROM media"]
-    assert ["run", "--rm", "--network", "kamal", "--env-file", "/etc/anisync/migrator.env"] == calls[1][:6]
-    assert calls[1][6:] == ["localhost:5555/anisync:abc123", "alembic", "upgrade", "head"]
+    migrations = [call for call in calls if call[0] == "run"]
+    assert ["run", "--rm", "--network", "kamal", "--env-file", "/etc/anisync/migrator.env"] == migrations[0][:6]
+    assert migrations[0][6:] == ["localhost:5555/anisync:abc123", "alembic", "upgrade", "head"]
+
+
+def test_no_database_container_stops_before_migrating_and_names_the_fix(tmp_path):
+    # `kamal setup` runs this hook before it boots the accessories, which broke the first production setup.
+    result, calls = run_hook(tmp_path, DB_CONTAINER="missing")
+    assert result.returncode == 1
+    assert "kamal accessory boot all" in result.stderr
+    assert not [call for call in calls if call[0] == "run"]
 
 
 def test_a_rollback_runs_nothing_on_the_server(tmp_path):
