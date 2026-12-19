@@ -136,7 +136,7 @@ page has no Contact section without it, and it is where deletion requests and ab
 - **Real visitor IPs**: run `curl -H 'X-Forwarded-For: 1.2.3.4' https://ANISYNC_DOMAIN/api/providers` and find the request in `kamal app logs`. The access line must show your real public IP, never `1.2.3.4` and never a `172.30.x.x` address.
 - **Headers**: `curl -sI https://ANISYNC_DOMAIN/` shows `X-Frame-Options: DENY`, `Content-Security-Policy: frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`.
 - **Health alerting**: `kamal app stop`, confirm the uptime monitor alerts, then `kamal app boot`.
-- **Sentry scrubbing**: open `https://ANISYNC_DOMAIN/auth/mal/callback?code=abc&state=xyz` (it fails: the state is fake). Any event or breadcrumb it produces in Sentry must show neither value, and no event ever carries cookies, headers or request bodies.
+- **Sentry scrubbing**: open `https://ANISYNC_DOMAIN/auth/mal/callback?code=abc&state=xyz`. A bad state is a normal sign-in failure (a redirect, nothing logged), so it sends no event; it must not show up in Sentry at all. To prove events arrive and are scrubbed, raise one through the app's own setup inside the web container: `docker exec <web container> python -c 'import sentry_sdk; from anisync.config import get_settings; from anisync import sentry; sentry.init(get_settings().sentry_dsn); sentry_sdk.capture_exception(RuntimeError("Sentry test callback?code=abc&state=xyz access_token=fake")); sentry_sdk.flush(10)'`. In Sentry the event must read `code=[redacted]&state=[redacted] access_token=[redacted]`, with no cookies, headers or request body. In the Sentry project's Security & Privacy settings, keep Data Scrubber, default scrubbers and "Prevent storing of IP addresses" on.
 - **Database roles**: `docker exec -it anisync-db psql -U anisync_app -d anisync -c 'CREATE TABLE x (id int)'` must fail. `docker inspect anisync-web-<version>` and the backup container must show no `anisync_owner` credentials.
 - **Rollback**: `kamal rollback <previous version>` must succeed; the hook skips migrations on rollback.
 
@@ -158,7 +158,7 @@ The backup accessory dumps the database every night at 03:30 UTC, encrypts it wi
 docker build -t anisync:drill .            # the app image at the deployed commit
 export APP_IMAGE=anisync:drill AGE_IDENTITY_FILE=/path/to/anisync-backup.key
 export TOKEN_ENCRYPTION_KEYS=<production key> R2_ACCOUNT_ID=… R2_ACCESS_KEY_ID=… R2_SECRET_ACCESS_KEY=… R2_BUCKET=…
-deploy/backup/restore-drill.sh
+deploy/backup/restore-drill.sh   # needs rclone and age; with mise: mise exec rclone@1.76.1 age -- deploy/backup/restore-drill.sh
 unset TOKEN_ENCRYPTION_KEYS AGE_IDENTITY_FILE   # these two together expose every stored token
 ```
 
@@ -166,7 +166,7 @@ The drill restores into a throwaway Postgres, prints row counts, decrypts one st
 
 | Date | Dump | Result |
 |---|---|---|
-| | | |
+| 2026-12-19 | `db/anisync-2026-12-19T0158Z.dump.age` | Passed: 1 user, 3 linked accounts, 2,895 snapshot rows, 23,360 titles, alembic `d9a4b6e2c731`; a token decrypted; `/api/health` 200 |
 
 ## 9. Real-world checklists
 

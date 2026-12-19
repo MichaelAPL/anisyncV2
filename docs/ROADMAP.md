@@ -75,8 +75,15 @@ Update this file at the end of every working session. Work the phases in order; 
   bookworm's rclone 1.60 checks each upload with `HEAD ...?versionId=`, which R2 answers 501, so the backup image
   (`anisync-backup:2`) now installs rclone 1.76.1 from its official release, checksum-pinned. `kamal accessory reboot
   backup` can't swap this locally built image (it pulls from Docker Hub); `docs/deploy.md` gives the stop, rm, boot steps.
+  The R2 Bucket Lock on `db/` works: the server's key gets 409 `ObjectLockedByBucketPolicy` when deleting or
+  overwriting a backup. The lifecycle rules (`db/` 30 days, `incoming/` 2 days) exist, but that key can't read them;
+  a marker file in `incoming/` should be gone after 2026-12-21.
 - Monitoring: UptimeRobot (free) checks `/api/health` plus keyword checks on `/`, `/api/site` (maintenance off) and
-  `www`; Healthchecks.io (free) holds the daily backup heartbeat. Still to do: Sentry, and the admin-panel links.
+  `www`; Healthchecks.io (free) holds the daily backup heartbeat. Sentry (free, US region, project
+  `anisynchub-backend`) receives backend errors since 2026-12-19. Data Scrubber, default scrubbers and "Prevent storing of
+  IP addresses" are on for the project, and the owner also turned on IP stripping for the organization. A test error
+  raised in the production container arrived with its fake code, state and token redacted (issue resolved). Still to do: the admin-panel
+  links, and naming these services (Vultr, Cloudflare, R2, Sentry) on the privacy page before sign-up opens.
 - **Found, not fixed yet:** (1) Cloudflare replaces the app's own 502 answers ("A list site isn't responding…") with its
   generic error page, so provider-outage messages never reach users; pick a status Cloudflare passes through (test which)
   and change `main.py`'s provider-error handlers. (2) `kamal-proxy`'s request log records full query strings, including
@@ -511,7 +518,8 @@ tests per screen configuration (Playwright).
    Cloudflare settings of `docs/deploy.md` section 3, the checks in section 6, and letting yourself in by allowlist.)* Right after it: check the Kitsu login
    and one full sync, because the new `AniSyncHub/0.1 (+repo URL)` User-Agent has not been tried against a real provider (Kitsu's
    bot protection refused the default agent before).
-4. [ ] **Restore drill** (`deploy/backup/restore-drill.sh`) and the monitoring accounts (Sentry, uptime check).
+4. [ ] **Restore drill** (`deploy/backup/restore-drill.sh`) and the monitoring accounts (Sentry, uptime check). *(Restore
+   drill passed 2026-12-19 on the first real backup; UptimeRobot, the backup heartbeat and Sentry are set up.)*
 5. [ ] **Test with real accounts and large lists** (the item below), then open sign-up to invited testers.
 6. [x] Fixed the `a11y.spec.ts` timeout (2026-11-24): one test per signed-in page (about 2 s each) instead of nine pages in
    one 60 s test. Ran the a11y specs in all four configurations: 40 passed. CI still to watch on the next push.
