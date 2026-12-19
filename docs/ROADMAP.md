@@ -85,7 +85,8 @@ Update this file at the end of every working session. Work the phases in order; 
   raised in the production container arrived with its fake code, state and token redacted (issue resolved). The admin overview links both
   dashboards (`SENTRY_DASHBOARD_URL`, `UPTIME_DASHBOARD_URL`, https only, admins only; 2026-12-19), and the privacy page
   names the services (see below).
-- **Provider-failure answers moved from 502 to 503** (2026-12-19). Tested through a Cloudflare tunnel: Cloudflare
+**2026-12-19**
+- **Provider-failure answers moved from 502 to 503**. Tested through a Cloudflare tunnel: Cloudflare
   replaces an origin's 502, 504 and 520 answers with its own error page and passes 500 and 503 through, so "A list
   site isn't responding" never reached users. The frontend shows any error's `detail` and only treats 401 specially,
   and maintenance mode comes from `/api/site`, so nothing else depended on the status. A test fails if the source
@@ -544,9 +545,19 @@ tests per screen configuration (Playwright).
    allowlist sign-in and the section 6 checks done by 2026-12-19.)* Right after it: check the Kitsu login
    and one full sync, because the new `AniSyncHub/0.1 (+repo URL)` User-Agent has not been tried against a real provider (Kitsu's
    bot protection refused the default agent before).
-4. [ ] **Restore drill** (`deploy/backup/restore-drill.sh`) and the monitoring accounts (Sentry, uptime check). *(Restore
-   drill passed 2026-12-19 on the first real backup; UptimeRobot, the backup heartbeat and Sentry are set up.)*
-5. [ ] **Test with real accounts and large lists** (the item below), then open sign-up to invited testers.
+4. [x] **Restore drill** (`deploy/backup/restore-drill.sh`) and the monitoring accounts (Sentry, uptime check). *(Restore
+   drill passed 2026-12-19 on the first real backup; UptimeRobot, the backup heartbeat and Sentry are set up and linked
+   from the admin overview.)*
+5. [ ] **Test with real accounts and large lists** (the item below), then open sign-up to invited testers. Also test MAL
+   as a *mirror* (writes to MAL have never run against a real account).
+
+**Next session (from 2026-12-19):**
+- After 2026-12-21: check that R2's `incoming/` 2-day lifecycle rule deleted `incoming/0-lifecycle-test-2026-12-19.txt`
+  (reader key, LIST); after 2027-01-19, that `db/` holds nothing older than about 31 days.
+- Step 5 above: a 2000+ entry list, and MAL as a mirror.
+- Optional: answer `HEAD` on `/api/health`; ask Kitsu (Discord `#api`) which hostname API clients should use; turn on
+  HSTS in Cloudflare once the site has run cleanly for a while (start with `max-age=86400`).
+- Next restore drill due by 2027-03-19.
 6. [x] Fixed the `a11y.spec.ts` timeout (2026-11-24): one test per signed-in page (about 2 s each) instead of nine pages in
    one 60 s test. Ran the a11y specs in all four configurations: 40 passed. CI still to watch on the next push.
 
