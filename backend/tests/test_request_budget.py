@@ -178,9 +178,7 @@ async def test_a_sync_where_nothing_changed_costs_one_request_in_total(session, 
     assert sum(calls.values()) <= 2 * 3  # the roadmap's bound: at most two requests per linked account
     request = providers.requests()[0]
     assert request.url.params["sort"] == "list_updated_at" and request.url.params["limit"] == "100"
-    assert (
-        first_run["api.myanimelist.net"] == 1 and first_run["graphql.anilist.co"] >= 3 and first_run["kitsu.app"] >= 3
-    )
+    assert first_run["api.myanimelist.net"] == 1 and first_run["graphql.anilist.co"] >= 3 and first_run["kitsu.io"] >= 3
 
 
 async def test_one_edit_costs_the_read_plus_one_write_per_mirror(session, providers):
@@ -194,7 +192,7 @@ async def test_one_edit_costs_the_read_plus_one_write_per_mirror(session, provid
     assert (anilist_result["update"], kitsu_result["update"]) == (1, 1)
     calls = providers.calls()
     assert calls["api.myanimelist.net"] == 1 and calls["graphql.anilist.co"] == 1  # the AniList write
-    assert calls["kitsu.app"] == 1  # straight to the entry: its id was kept when it was created
+    assert calls["kitsu.io"] == 1  # straight to the entry: its id was kept when it was created
 
 
 async def test_unmappable_titles_are_not_looked_up_again_every_night(session, providers):
@@ -225,5 +223,5 @@ async def test_the_first_sync_reads_each_list_once(session, providers):
     await sync.run_sync(session, user.id, "manual")
     after_preview = providers.calls()
     assert calls["api.myanimelist.net"] == 1 and after_preview["api.myanimelist.net"] == 1  # incremental read only
-    reads = [r for r in providers.requests() if r.url.host == "kitsu.app" and r.method == "GET"]
+    reads = [r for r in providers.requests() if r.url.host == "kitsu.io" and r.method == "GET"]
     assert not any("filter[kind]" in r.url.params for r in reads)  # the preview already read Kitsu's list

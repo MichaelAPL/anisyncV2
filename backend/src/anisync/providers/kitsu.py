@@ -2,7 +2,11 @@
 
 Kitsu only supports the OAuth2 *password* grant: the user enters their Kitsu
 credentials once, we exchange them for tokens and never store the password.
-Kitsu moved from kitsu.io to kitsu.app in 2024.
+Kitsu moved from kitsu.io to kitsu.app in 2024, but the API is called on kitsu.io: from a datacenter IP (our server),
+Cloudflare answers every POST, PATCH and DELETE on kitsu.app (the login included) with a "Just a moment..." challenge
+(403, `cf-mitigated: challenge`) that no API client can pass, while kitsu.io reaches Kitsu itself. Found at the first
+production deploy (2026-12-18); reads work on both. Title links and images stay on kitsu.app: browsers aren't
+challenged.
 """
 
 import re
@@ -27,8 +31,8 @@ from anisync.providers.base import (
 )
 from anisync.providers.registry import register
 
-API = "https://kitsu.app/api/edge"
-TOKEN_URL = "https://kitsu.app/api/oauth/token"  # noqa: S105 (a URL, not a secret)
+API = "https://kitsu.io/api/edge"
+TOKEN_URL = "https://kitsu.io/api/oauth/token"  # noqa: S105 (a URL, not a secret)
 JSONAPI = "application/vnd.api+json"
 PAGE_SIZE = 100  # about a second per page on a 1000-entry list; Kitsu allows up to 500
 MIN_PAGE_SIZE = 25
