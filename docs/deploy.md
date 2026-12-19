@@ -67,10 +67,14 @@ As root on the provider's console, then over Tailscale:
 8. Build the backup image on the server (copy `deploy/backup/` over first, e.g. with `scp -r`):
 
    ```bash
-   docker build -t anisync-backup:1 deploy/backup
+   docker build -t anisync-backup:2 deploy/backup
    ```
 
-   Bump the tag (and `config/deploy.yml`) when `deploy/backup` changes.
+   Bump the tag (and `config/deploy.yml`) when `deploy/backup` changes. To replace the running container (a new tag
+   or a changed backup secret), don't use `kamal accessory reboot backup`: it pulls the image from Docker Hub, where
+   this locally built image doesn't exist, and fails. Instead run `docker stop anisync-backup && docker rm
+   anisync-backup` on the server, then `kamal accessory boot backup` from your machine. Avoid `kamal accessory remove
+   backup` too, which also deletes the image.
 
 From your machine, check that nothing is reachable from the internet: `nmap -Pn -p- <public IPv4>` (and the IPv6 address) should show no open port.
 

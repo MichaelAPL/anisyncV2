@@ -111,7 +111,7 @@ accessories:
 
   backup:
     # Built on the server from deploy/backup (docs/deploy.md); holds only the read-only backup role.
-    image: anisync-backup:1
+    image: anisync-backup:2
     host: <%= ENV.fetch("ANISYNC_HOST") %>
     env:
       clear:

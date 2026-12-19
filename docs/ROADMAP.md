@@ -70,6 +70,13 @@ Update this file at the end of every working session. Work the phases in order; 
   `kitsu.app`). Kitsu linking then worked in production. To do: tell Kitsu on Discord `#api` and ask which hostname API
   clients should use; if `kitsu.io` gets the same challenge, ask them to exempt the server.
 - Owner signed in through the allowlist and is admin; MAL (master), AniList and Kitsu linked in production.
+- **Backups work end to end** (first run by hand, 1.1 MB): dump, age encryption, R2 upload, heartbeat ping; the file
+  downloads with the read-only key and decrypts with the private key to a valid dump. The first try failed: Debian
+  bookworm's rclone 1.60 checks each upload with `HEAD ...?versionId=`, which R2 answers 501, so the backup image
+  (`anisync-backup:2`) now installs rclone 1.76.1 from its official release, checksum-pinned. `kamal accessory reboot
+  backup` can't swap this locally built image (it pulls from Docker Hub); `docs/deploy.md` gives the stop, rm, boot steps.
+- Monitoring: UptimeRobot (free) checks `/api/health` plus keyword checks on `/`, `/api/site` (maintenance off) and
+  `www`; Healthchecks.io (free) holds the daily backup heartbeat. Still to do: Sentry, and the admin-panel links.
 - **Found, not fixed yet:** (1) Cloudflare replaces the app's own 502 answers ("A list site isn't responding…") with its
   generic error page, so provider-outage messages never reach users; pick a status Cloudflare passes through (test which)
   and change `main.py`'s provider-error handlers. (2) `kamal-proxy`'s request log records full query strings, including
