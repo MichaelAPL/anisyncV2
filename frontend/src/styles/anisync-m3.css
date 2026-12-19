@@ -17,7 +17,7 @@
   --elev-1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15);
   --elev-2:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);
   --elev-3:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);
-  font-family:'Roboto Flex',Roboto,system-ui,sans-serif;font-size:16px;line-height:24px;
+  font-family:'Roboto Flex Variable','Roboto Flex',Roboto,system-ui,sans-serif;font-size:16px;line-height:24px;
   color:var(--on-surface);background:var(--surface);box-sizing:border-box;
 }
 .as *,.as *::before,.as *::after{box-sizing:border-box}

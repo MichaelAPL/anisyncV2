@@ -6,6 +6,7 @@ every other GET outside /api and /auth gets index.html, so client-side routes wo
 built from the request: the few top-level files (favicon and the like) are listed once at startup.
 """
 
+import mimetypes
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -34,6 +35,9 @@ def mount_frontend(app: FastAPI, dist: Path) -> bool:
     index = dist / "index.html"
     if not index.is_file():
         return False
+    # The slim image has no /etc/mime.types, and Python's built-in table lacks font types, so the bundled Roboto Flex
+    # would go out as application/octet-stream.
+    mimetypes.add_type("font/woff2", ".woff2")
     top_level = {f.name: f for f in dist.iterdir() if f.is_file() and f.name != "index.html"}
 
     async def frontend(request: Request) -> Response:

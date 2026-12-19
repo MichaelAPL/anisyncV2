@@ -405,3 +405,14 @@ describe('footer', () => {
     expect(screen.getByRole('link', { name: 'support@anisynchub.com' })).toHaveAttribute('href', 'mailto:support@anisynchub.com')
   })
 })
+
+describe('privacy page', () => {
+  it('names every service that handles visitor or user data', async () => {
+    stubApi({}, { me: null })
+    renderRoute('/privacy')
+    const section = (await screen.findByRole('heading', { name: /services that handle data/i })).closest('section')!
+    for (const name of [/vultr/i, /cloudflare/i, /sentry/i, /proton/i, /ip address/i]) {
+      expect(section).toHaveTextContent(name)
+    }
+  })
+})

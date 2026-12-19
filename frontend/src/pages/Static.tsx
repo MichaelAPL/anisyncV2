@@ -40,13 +40,35 @@ export function Privacy() {
           <ul className="body-l" style={ul}>
             <li>Your MyAnimeList or AniList password. You sign in on their sites, not here.</li>
             <li>Your Kitsu password. It goes to Kitsu once in exchange for a token and is then discarded.</li>
-            <li>Your email address.</li>
+            <li>Your email address, unless you write to the support address.</li>
           </ul>
         </Section>
         <Section title="Deleting your data">
           <p className="body-l">Settings → Delete account removes your AniSyncHub account, tokens, list copies and sync history right away. Unlinking a single account deletes its token and list copy. Your lists on MyAnimeList, AniList and Kitsu are never touched.</p>
         </Section>
         <Section title="Cookies"><p className="body-l">One cookie keeps you signed in. No tracking or advertising cookies.</p></Section>
+        <Section title="Services that handle data for AniSyncHub">
+          <ul className="body-l" style={ul}>
+            <li>Vultr hosts the server and its database in Mexico City, and keeps backup copies of the server&apos;s disk.</li>
+            <li>
+              Cloudflare carries every visit to this site, so it sees your IP address and the pages you open. It also stores
+              the nightly database backups (Cloudflare R2), which are encrypted before they leave the server and deleted after
+              30 days. Email to the support address is forwarded by Cloudflare to a Proton Mail inbox.
+            </li>
+            <li>
+              Sentry, in the United States, receives reports of server errors. A report never includes cookies, request
+              contents, access tokens or your IP address.
+            </li>
+            <li>
+              Anime covers, profile pictures and the posters on the home page load straight from MyAnimeList, AniList and
+              Kitsu, so those sites see your IP address when your browser fetches them. Fonts are served by AniSyncHub itself.
+            </li>
+            <li>
+              The server&apos;s logs record the IP address and page of each request. They are used only to fix problems and are
+              deleted as newer entries take their place.
+            </li>
+          </ul>
+        </Section>
         <Section title="Data sources">
           <p className="body-l">
             Anime ID mappings come from the <a href="https://github.com/cedya77/anime-offline-database">cedya77 anime-offline-database</a>, the maintained continuation of the{' '}

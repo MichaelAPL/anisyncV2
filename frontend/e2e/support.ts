@@ -6,16 +6,22 @@ export const WEB = 'http://localhost:5180'
 // A 1x1 transparent PNG: covers and posters come from the providers' CDNs, which tests must never depend on.
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
 
-/** `test` with the outside world stubbed: provider images and Google Fonts. */
+/**
+ * `test` with provider images stubbed. Fonts are served from our own origin; a request to Google Fonts fails the test,
+ * because the privacy page promises visitors that no font request reaches Google.
+ */
 export const test = base.extend({
   context: async ({ context }, use) => {
     await context.route(/https:\/\/(s4\.anilist\.co|cdn\.myanimelist\.net|media\.kitsu\.app)\/.*/, (route) =>
       route.fulfill({ status: 200, contentType: 'image/png', body: PNG }),
     )
-    await context.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/, (route) =>
-      route.fulfill({ status: 200, contentType: 'text/css', body: '' }),
-    )
+    const googleFonts: string[] = []
+    await context.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\/.*/, (route) => {
+      googleFonts.push(route.request().url())
+      return route.abort()
+    })
     await use(context)
+    expect(googleFonts, 'requests to Google Fonts').toEqual([])
   },
 })
 export { expect }

@@ -89,6 +89,14 @@ Update this file at the end of every working session. Work the phases in order; 
   site isn't responding" never reached users. The frontend shows any error's `detail` and only treats 401 specially,
   and maintenance mode comes from `/api/site`, so nothing else depended on the status. A test fails if the source
   answers 502, 504 or 52x (`test_hardening.py`).
+- **First production sync worked** (owner, 2026-12-19): MAL master, AniList and Kitsu mirrors.
+- **Privacy page names the services that handle data:** Vultr (server, database, disk backups), Cloudflare (every visit,
+  R2 backups kept 30 days, support email forwarding to Proton), Sentry (scrubbed error reports, US), the list sites
+  (covers, profile pictures, landing posters load from them) and the server's request logs with IP addresses.
+- **Roboto Flex is served from our own origin** (`@fontsource-variable/roboto-flex`, OFL 1.1, weight + optical size)
+  instead of Google Fonts, so no visitor's IP address reaches Google. The browser tests fail on any request to Google
+  Fonts (checked by putting the old link back). Checked in Chrome on the built app: the bundled font is the one used, and no
+  other host is contacted.
 - **kamal-proxy logs query strings, OAuth `code` and `state` included** (checked 2026-12-19): v0.10.5, the newest
   release, writes `r.URL.RawQuery` into every request line with no option to turn it off. Left as is for now: a logged
   code is useless, because it is single-use, exchanged within a second, and the exchange also needs the PKCE verifier

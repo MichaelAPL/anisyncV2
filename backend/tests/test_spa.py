@@ -89,3 +89,21 @@ def test_without_a_build_nothing_is_mounted(tmp_path):
     app = FastAPI()
     assert mount_frontend(app, tmp_path / "missing") is False
     assert len(app.routes) == len(FastAPI().routes)
+
+
+async def test_font_files_are_served_as_fonts_even_without_a_system_mime_table(dist, monkeypatch):
+    """The production image has no /etc/mime.types; Python's own table alone doesn't know .woff2."""
+    import mimetypes
+
+    # init() always reads `knownfiles` (this machine has /etc/mime.types, the image doesn't): hide them.
+    monkeypatch.setattr(mimetypes, "knownfiles", [])
+    mimetypes.init()
+    assert mimetypes.guess_type("x.woff2") == (None, None)  # the image's starting point
+    (dist / "assets" / "roboto-flex-latin-opsz-normal-abc123.woff2").write_bytes(b"wOF2")
+    app = FastAPI()
+    mount_frontend(app, dist)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        font = await client.get("/assets/roboto-flex-latin-opsz-normal-abc123.woff2")
+    assert font.status_code == 200 and font.headers["content-type"] == "font/woff2"
+    monkeypatch.undo()
+    mimetypes.init()  # back to this machine's normal table for the other tests
