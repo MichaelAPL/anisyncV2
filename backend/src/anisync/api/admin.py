@@ -11,6 +11,7 @@ from sqlalchemy import select
 
 from anisync import moderation, permissions, stats
 from anisync.api.deps import Session, require_any_permission, require_permission
+from anisync.config import get_settings
 from anisync.models import LinkedAccount, User
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_any_permission)])
@@ -96,6 +97,8 @@ class OverviewOut(BaseModel):
     active_30d: int
     banned: int
     providers: list[ProviderAccountsOut]
+    sentry_dashboard_url: str | None = None  # monitoring links for the overview; null = show none
+    uptime_dashboard_url: str | None = None
 
 
 class DayOut(BaseModel):
@@ -124,7 +127,14 @@ class DailyOut(BaseModel):
 async def stats_overview(
     session: Session, admin: Annotated[User, Depends(require_permission(permissions.STATS_READ))]
 ) -> OverviewOut:
-    return OverviewOut.model_validate(asdict(await stats.overview(session)))
+    settings = get_settings()
+    return OverviewOut.model_validate(
+        asdict(await stats.overview(session))
+        | {
+            "sentry_dashboard_url": settings.sentry_dashboard_url or None,
+            "uptime_dashboard_url": settings.uptime_dashboard_url or None,
+        }
+    )
 
 
 @router.get("/stats/daily")

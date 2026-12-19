@@ -236,3 +236,24 @@ async def test_stats_need_the_stats_permission(session):
 
 async def test_stats_refuse_signed_out_visitors(client):
     assert (await client.get("/api/admin/stats/overview")).status_code == 401
+
+
+async def test_the_overview_carries_the_monitoring_links_only_once_configured(session, monkeypatch):
+    from anisync.config import get_settings
+
+    admin, _, token = await make_user(session, "admin")
+    admin.role = "admin"
+    await session.flush()
+    async with browser(token) as c:
+        before = (await c.get("/api/admin/stats/overview")).json()
+        monkeypatch.setenv("SENTRY_DASHBOARD_URL", "https://example.sentry.io/issues/")
+        monkeypatch.setenv("UPTIME_DASHBOARD_URL", "https://dashboard.uptimerobot.com/monitors")
+        get_settings.cache_clear()
+        try:
+            after = (await c.get("/api/admin/stats/overview")).json()
+        finally:
+            monkeypatch.undo()
+            get_settings.cache_clear()
+    assert before["sentry_dashboard_url"] is None and before["uptime_dashboard_url"] is None
+    assert after["sentry_dashboard_url"] == "https://example.sentry.io/issues/"
+    assert after["uptime_dashboard_url"] == "https://dashboard.uptimerobot.com/monitors"

@@ -59,6 +59,9 @@ class Settings(BaseSettings):
     # Address for questions, deletion requests and abuse reports, shown on the privacy page and in the footer; none
     # while empty. One plain address (it becomes a mailto: link).
     support_email: str = ""
+    # Admin overview links to the monitoring dashboards (https only); no link while empty. Shown to admins only.
+    sentry_dashboard_url: str = ""
+    uptime_dashboard_url: str = ""
 
     # Error reporting (Sentry); off while empty.
     sentry_dsn: str = ""
@@ -99,9 +102,11 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
-    def _donation_url_is_https(self) -> "Settings":
-        if self.donation_url and not self.donation_url.startswith("https://"):
-            raise ValueError("DONATION_URL must be an https:// address")
+    def _links_are_https(self) -> "Settings":
+        for name in ("donation_url", "sentry_dashboard_url", "uptime_dashboard_url"):
+            value = getattr(self, name)
+            if value and not value.startswith("https://"):
+                raise ValueError(f"{name.upper()} must be an https:// address")
         return self
 
     @model_validator(mode="after")

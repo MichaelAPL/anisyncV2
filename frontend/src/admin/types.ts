@@ -3,6 +3,7 @@ export interface ProviderAccounts { provider: string; accounts: number; masters:
 export interface Overview {
   users_total: number; users_with_master: number; new_today: number; new_7d: number; active_7d: number; active_30d: number
   banned: number; providers: ProviderAccounts[]
+  sentry_dashboard_url: string | null; uptime_dashboard_url: string | null
 }
 export interface Day { day: string; new_users: number; runs_ok: number; runs_error: number; changes: number }
 export interface Daily { days: Day[]; provider_requests: (Requests & { day: string; provider: string })[] }

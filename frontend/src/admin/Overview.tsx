@@ -26,6 +26,20 @@ export function Overview() {
             <Stat n={o.data.banned} label="banned" warn={o.data.banned > 0} />
           </div>
         )}
+        {o.data && (o.data.sentry_dashboard_url || o.data.uptime_dashboard_url) && (
+          <Card id="mon-h" title="Monitoring" sub="Opens in a new tab.">
+            <div className="list">
+              {[
+                { url: o.data.sentry_dashboard_url, name: 'Errors (Sentry)', what: 'Server errors, scrubbed of tokens and personal data' },
+                { url: o.data.uptime_dashboard_url, name: 'Uptime (UptimeRobot)', what: 'Health and page checks every 5 minutes' },
+              ].filter((l) => l.url?.startsWith('https://')).map((l) => (
+                <a key={l.name} href={l.url!} target="_blank" rel="noopener noreferrer" className="list-item list-link">
+                  <div className="list-text"><span className="title-m">{l.name}</span><span className="body-m muted">{l.what}</span></div>
+                </a>
+              ))}
+            </div>
+          </Card>
+        )}
         {o.data && (
           <Card id="prov-h" title="Linked accounts per provider">
             <div className="list">

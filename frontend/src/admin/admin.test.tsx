@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { makeMe, renderRoute, stubApi } from '../test/harness'
 
 const admin = makeMe({ role: 'admin', permissions: ['stats.read', 'syncs.read', 'syncs.control', 'syncs.retry', 'users.read', 'users.ban', 'users.delete', 'users.manage_tokens', 'roles.manage', 'titles.link', 'providers.manage', 'site.manage'] })
-const overview = { users_total: 12, users_with_master: 10, new_today: 1, new_7d: 3, active_7d: 7, active_30d: 9, banned: 2, providers: [{ provider: 'mal', accounts: 8, masters: 5, needs_relink: 1, expiring_soon: 0 }] }
+const overview = { users_total: 12, users_with_master: 10, new_today: 1, new_7d: 3, active_7d: 7, active_30d: 9, banned: 2, providers: [{ provider: 'mal', accounts: 8, masters: 5, needs_relink: 1, expiring_soon: 0 }], sentry_dashboard_url: null, uptime_dashboard_url: null }
 const dashboardStubs = { 'GET /api/sync/runs': [] }
 
 describe('admin area', () => {
@@ -26,6 +26,23 @@ describe('admin area', () => {
     expect(nav).toHaveTextContent('Users')
     expect(nav).not.toHaveTextContent('Site')
     expect(nav).not.toHaveTextContent('Providers')
+  })
+
+  it('links the monitoring dashboards on the overview only once they are configured', async () => {
+    const empty = { 'GET /api/admin/stats/daily': { days: [], provider_requests: [] }, 'GET /api/admin/accounts/expiring': [] }
+    stubApi({ ...empty, 'GET /api/admin/stats/overview': overview }, { me: admin })
+    const first = renderRoute('/admin')
+    expect(await screen.findByText('users')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Monitoring' })).not.toBeInTheDocument()
+    first.unmount()
+
+    const urls = { sentry_dashboard_url: 'https://example.sentry.io/issues/', uptime_dashboard_url: 'https://dashboard.uptimerobot.com/monitors' }
+    stubApi({ ...empty, 'GET /api/admin/stats/overview': { ...overview, ...urls } }, { me: admin })
+    renderRoute('/admin')
+    const sentry = await screen.findByRole('link', { name: /errors \(sentry\)/i })
+    expect(sentry).toHaveAttribute('href', urls.sentry_dashboard_url)
+    expect(sentry).toHaveAttribute('rel', 'noopener noreferrer')
+    expect(screen.getByRole('link', { name: /uptime \(uptimerobot\)/i })).toHaveAttribute('href', urls.uptime_dashboard_url)
   })
 
   it('bans a user only with a reason, and sends it', async () => {

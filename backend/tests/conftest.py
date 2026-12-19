@@ -31,6 +31,8 @@ os.environ.update(
     # Settings a developer may have in backend/.env that would change what the tests see (or, for Sentry, send).
     DONATION_URL="",
     SUPPORT_EMAIL="",
+    SENTRY_DASHBOARD_URL="",
+    UPTIME_DASHBOARD_URL="",
     SENTRY_DSN="",
     ADMIN_USER_IDS="",
     SIGNUP_ALLOWLIST="",

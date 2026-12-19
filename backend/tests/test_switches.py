@@ -382,6 +382,16 @@ def test_a_donation_link_must_be_https(monkeypatch):
         Settings(donation_url="http://ko-fi.com/anisync")
 
 
+@pytest.mark.parametrize("field", ["sentry_dashboard_url", "uptime_dashboard_url"])
+def test_monitoring_links_must_be_https(field):
+    from pydantic import ValidationError
+
+    from anisync.config import Settings
+
+    with pytest.raises(ValidationError, match=field.upper()):
+        Settings(**{field: "javascript:alert(1)"})
+
+
 async def test_the_support_email_is_off_until_an_address_is_configured(client, monkeypatch):
     from anisync.config import get_settings
 

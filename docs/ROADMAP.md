@@ -82,8 +82,9 @@ Update this file at the end of every working session. Work the phases in order; 
   `www`; Healthchecks.io (free) holds the daily backup heartbeat. Sentry (free, US region, project
   `anisynchub-backend`) receives backend errors since 2026-12-19. Data Scrubber, default scrubbers and "Prevent storing of
   IP addresses" are on for the project, and the owner also turned on IP stripping for the organization. A test error
-  raised in the production container arrived with its fake code, state and token redacted (issue resolved). Still to do: the admin-panel
-  links, and naming these services (Vultr, Cloudflare, R2, Sentry) on the privacy page before sign-up opens.
+  raised in the production container arrived with its fake code, state and token redacted (issue resolved). The admin overview links both
+  dashboards (`SENTRY_DASHBOARD_URL`, `UPTIME_DASHBOARD_URL`, https only, admins only; 2026-12-19), and the privacy page
+  names the services (see below).
 - **Provider-failure answers moved from 502 to 503** (2026-12-19). Tested through a Cloudflare tunnel: Cloudflare
   replaces an origin's 502, 504 and 520 answers with its own error page and passes 500 and 503 through, so "A list
   site isn't responding" never reached users. The frontend shows any error's `detail` and only treats 401 specially,
@@ -646,8 +647,8 @@ tests per screen configuration (Playwright).
 - [ ] Monitoring with existing tools, not built in-house: **Sentry** (free tier) for errors with stack traces and
       alerts; **Better Stack or UptimeRobot** (free) for uptime checks on `/api/health`. Link both from the admin panel.
       *(Built 2026-11-22: optional Sentry (`SENTRY_DSN`, scrubbed of tokens, codes, bodies, cookies and locals) and a
-      `/api/health` that fails when the database or the worker is down. Still to do: create the accounts, and the
-      admin-panel links.)*
+      `/api/health` that fails when the database or the worker is down. Accounts created and the admin-panel links added
+      2026-12-19.)*
 - [ ] Provider logos: MAL §17 bars its marks "in or as part of" apps beyond source attribution, and AniList/Kitsu
       publish no logo guidelines. Use the colored monogram chips; ask each provider for written permission before
       ever showing their logos.
