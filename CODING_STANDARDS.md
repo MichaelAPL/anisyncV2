@@ -11,8 +11,10 @@ already enforce (SQL built from strings, formatting, the public-route list, resp
   User-Agent. (30d4265)
 - Only reads (GET/HEAD) are retried, and only on network-level errors. Writes are never repeated inside a request: a
   change that fails is planned again by the next sync, which is safer than risking it being applied twice. (dccecdd)
-- Provider failures reach the user as honest status codes: 429 with the retry time when rate limited, 502 when the
-  provider refused or blocked us, never a generic 500. (9e27d72, 30d4265)
+- Provider failures reach the user as honest status codes: 429 with the retry time when rate limited, 503 when the
+  provider refused, blocked or timed out on us, never a generic 500. Never 502, 504 or 52x: Cloudflare replaces those
+  with its own error page, so the user never sees our message (`test_hardening.py` checks the source).
+  (9e27d72, 30d4265)
 
 ## Sync runs and database sessions
 

@@ -114,7 +114,7 @@ async def test_the_list_says_a_list_site_is_unreachable_instead_of_an_internal_e
     FakeClient.FETCH_ERROR = httpx.ReadTimeout("slow")
     async with browser(token) as c:
         response = await c.get("/api/list")
-    assert response.status_code == 502
+    assert response.status_code == 503
     assert response.json() == {"detail": "A list site isn't responding right now. Try again in a moment"}
 
 

@@ -75,9 +75,13 @@ async def provider_busy(request: Request, exc: RateLimited) -> JSONResponse:
 
 @app.exception_handler(httpx.HTTPError)
 async def provider_unreachable(request: Request, exc: httpx.HTTPError) -> JSONResponse:
-    """A list site failed or timed out. Our server is fine, so this is a 502 with a message the user can act on."""
+    """A list site failed or timed out. Our server is fine, so the user gets a message they can act on.
+
+    503, not 502: Cloudflare replaces an origin's 502, 504 and 52x answers with its own error page, so the message
+    would never reach the user. It passes 500 and 503 through unchanged (tested through a tunnel, 2026-12-19).
+    """
     log.warning("provider request failed on %s %s: %s", request.method, request.url.path, type(exc).__name__)
-    return JSONResponse({"detail": "A list site isn't responding right now. Try again in a moment"}, status_code=502)
+    return JSONResponse({"detail": "A list site isn't responding right now. Try again in a moment"}, status_code=503)
 
 
 @app.exception_handler(Exception)

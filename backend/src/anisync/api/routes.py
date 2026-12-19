@@ -191,7 +191,7 @@ async def set_avatar(body: AvatarIn, user: CurrentUser, session: Session) -> MeO
     except RateLimited as exc:
         raise HTTPException(429, f"{provider.name} is busy, try again in a minute") from exc
     except httpx.HTTPError as exc:
-        raise HTTPException(502, f"Couldn't reach {provider.name}") from exc
+        raise HTTPException(503, f"Couldn't reach {provider.name}") from exc
     url = provider.safe_image_url(remote.avatar_url)
     account.avatar_url = url
     if url is None:

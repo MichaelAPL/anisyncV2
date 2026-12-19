@@ -1,5 +1,6 @@
 """Safe errors, production settings and the SQL-injection lint rule."""
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -156,3 +157,16 @@ def test_error_reports_scrub_log_arguments_and_exception_objects_too():
     event = {"logentry": {"message": "refresh failed: %s %s", "params": ("code=abc123", ValueError("token=tok999"))}}
     cleaned = str(sentry.scrub_event(event, {}))
     assert "abc123" not in cleaned and "tok999" not in cleaned
+
+
+def test_no_answer_uses_a_status_cloudflare_replaces_with_its_own_page():
+    """Behind Cloudflare, an origin's 502, 504 and 52x answers become Cloudflare's own page; our message is lost."""
+    src = BACKEND / "src" / "anisync"
+    replaced = re.compile(r"(?:status_code\s*=\s*|HTTPException\(\s*)(?:50[24]|52\d)\b|HTTP_(?:50[24]|52\d)_")
+    offenders = [
+        f"{path.relative_to(src)}:{text.count(chr(10), 0, match.start()) + 1}"
+        for path in src.rglob("*.py")
+        for text in [path.read_text()]
+        for match in replaced.finditer(text)
+    ]
+    assert offenders == []

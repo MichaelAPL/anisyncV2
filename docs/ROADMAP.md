@@ -84,10 +84,18 @@ Update this file at the end of every working session. Work the phases in order; 
   IP addresses" are on for the project, and the owner also turned on IP stripping for the organization. A test error
   raised in the production container arrived with its fake code, state and token redacted (issue resolved). Still to do: the admin-panel
   links, and naming these services (Vultr, Cloudflare, R2, Sentry) on the privacy page before sign-up opens.
-- **Found, not fixed yet:** (1) Cloudflare replaces the app's own 502 answers ("A list site isn't responding…") with its
-  generic error page, so provider-outage messages never reach users; pick a status Cloudflare passes through (test which)
-  and change `main.py`'s provider-error handlers. (2) `kamal-proxy`'s request log records full query strings, including
-  OAuth callback `code` and `state` (single-use, but they shouldn't be logged); find a proxy logging option or strip them.
+- **Provider-failure answers moved from 502 to 503** (2026-12-19). Tested through a Cloudflare tunnel: Cloudflare
+  replaces an origin's 502, 504 and 520 answers with its own error page and passes 500 and 503 through, so "A list
+  site isn't responding" never reached users. The frontend shows any error's `detail` and only treats 401 specially,
+  and maintenance mode comes from `/api/site`, so nothing else depended on the status. A test fails if the source
+  answers 502, 504 or 52x (`test_hardening.py`).
+- **kamal-proxy logs query strings, OAuth `code` and `state` included** (checked 2026-12-19): v0.10.5, the newest
+  release, writes `r.URL.RawQuery` into every request line with no option to turn it off. Left as is for now: a logged
+  code is useless, because it is single-use, exchanged within a second, and the exchange also needs the PKCE verifier
+  (MAL, kept in a signed cookie, never logged) or the client secret (AniList). The same lines hold visitor IP
+  addresses; Docker keeps at most 10 MB of them per container. The privacy page should say so when it names the
+  service providers. Options if this changes: ask kamal-proxy upstream for a setting, or run the proxy with
+  `--docker-options="log-driver=none"` (the app's own access log is redacted).
 
 ## Not verified yet
 
@@ -430,7 +438,7 @@ tests per screen configuration (Playwright).
 
 - **Kitsu's login endpoint answered 403** to the default HTTP User-Agent (bot protection), reported as "wrong
   credentials". Every provider request now sends `User-Agent: AniSyncHub/0.1` (`anisync/http.py`); a blocked or
-  unreachable provider answers 502, not "rejected those credentials".
+  unreachable provider answers 503 (502 until 2026-12-19), not "rejected those credentials".
 - **One sync at a time.** `sync.start_run` opens a run under a per-user advisory lock and refuses when one is
   unfinished and under 15 minutes old (`run_sync` answers `skipped`, `POST /api/sync` answers 409). A run that raises
   is closed as `error` instead of staying "running" forever. The lock itself has no test (it needs two real
@@ -440,7 +448,7 @@ tests per screen configuration (Playwright).
   committed in batches of 25 so the dashboard shows "Running · 40 of 300" and an interrupted sync keeps what it wrote;
   runs that stopped halfway become `interrupted` (all open runs at startup when the worker runs in-process, runs older
   than 15 minutes in the daily housekeeping). The pacing is tested with fakes only.
-- **Failures.** Provider failures answer 502 ("a list site isn't responding") or 429 (with the provider's name)
+- **Failures.** Provider failures answer 503 (502 until 2026-12-19; "a list site isn't responding") or 429 (with the provider's name)
   instead of 500. Reads wait up to 90 s and are asked again twice after a network hiccup (pauses of 2 s and 6 s);
   writes are never repeated automatically. A cleanup bug (reading `run.id` after the rollback expired it) left runs
   "running" after a failed read; fixed, with a regression test that makes the session expire on rollback like
