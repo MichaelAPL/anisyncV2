@@ -64,6 +64,16 @@ Update this file at the end of every working session. Work the phases in order; 
   the missing step. (2) age 1.4 makes post-quantum keys by default, which the backup image's Debian age refuses:
   the guide now says `age-keygen -pq=false`. (3) cloud-init enabled automatic updates before installing Docker, and
   their first run held the package lock (fixed in the Terraform).
+- **Kitsu API moved to `kitsu.io`.** From the server (a datacenter IP), Cloudflare answered every POST, PATCH and DELETE on
+  `kitsu.app`, the login included, with a JS challenge (403, `cf-mitigated: challenge`); no header or HTTP-version change
+  helped. `kitsu.io` reaches Kitsu's API normally, so `providers/kitsu.py` calls it there (title links and images stay on
+  `kitsu.app`). Kitsu linking then worked in production. To do: tell Kitsu on Discord `#api` and ask which hostname API
+  clients should use; if `kitsu.io` gets the same challenge, ask them to exempt the server.
+- Owner signed in through the allowlist and is admin; MAL (master), AniList and Kitsu linked in production.
+- **Found, not fixed yet:** (1) Cloudflare replaces the app's own 502 answers ("A list site isn't responding…") with its
+  generic error page, so provider-outage messages never reach users; pick a status Cloudflare passes through (test which)
+  and change `main.py`'s provider-error handlers. (2) `kamal-proxy`'s request log records full query strings, including
+  OAuth callback `code` and `state` (single-use, but they shouldn't be logged); find a proxy logging option or strip them.
 
 ## Not verified yet
 
