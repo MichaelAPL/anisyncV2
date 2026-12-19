@@ -53,6 +53,18 @@ Update this file at the end of every working session. Work the phases in order; 
   `SIGNUP_ALLOWLIST` to empty, because the tests read `backend/.env` and a developer's values there broke them (or, for
   Sentry, would have sent test errors). Backend 596, frontend 88; layout and a11y browser specs pass with both links set.
 
+**2026-12-18**
+- **First production deploy.** One Vultr VPS (Mexico City, 1 vCPU / 2 GB, daily Vultr disk backups), provisioned with
+  Terraform kept outside this repo: a provider firewall that drops everything inbound except Tailscale's UDP 41641,
+  cloud-init for UFW, Tailscale, SSH lockdown and Docker, and the Cloudflare Tunnel, DNS and a `www` → apex 301 at
+  Cloudflare's edge. Secrets live in 1Password. `https://anisynchub.com` serves the app with sign-up closed:
+  `/api/health` 200, the anti-framing headers present, migrations at head, 23,338 titles seeded.
+- Found on the way, all fixed: (1) `kamal setup` runs the pre-deploy hook before it boots the accessories, so the first
+  setup found no database: `docs/deploy.md` now boots the accessories first, and the hook waits for Postgres and names
+  the missing step. (2) age 1.4 makes post-quantum keys by default, which the backup image's Debian age refuses:
+  the guide now says `age-keygen -pq=false`. (3) cloud-init enabled automatic updates before installing Docker, and
+  their first run held the package lock (fixed in the Terraform).
+
 ## Not verified yet
 
 - Writes to MAL as a *mirror* (MAL has only been the master so far). AniList and Kitsu writes, the MAL and AniList OAuth round trips
@@ -470,14 +482,16 @@ tests per screen configuration (Playwright).
    AniList and Kitsu are fine with the design. MAL gives no individual permission and says to stay "within the
    guidelines". **Decided (user, 2026-11-24): launch with MAL read and write as built**; MAL knows about the project.
    The beta tests writes to a real MAL account. If MAL objects, switch MAL to master-only (no writes to MAL).
-2. [ ] **Domain `anisynchub.com`:** add the zone to Cloudflare, set the tunnel's public hostname, export
+2. [x] **Domain `anisynchub.com`** *(done 2026-12-18: zone, tunnel hostname, production MAL and AniList apps, Email
+   Routing, `SUPPORT_EMAIL` set in production)*: add the zone to Cloudflare, set the tunnel's public hostname, export
    `ANISYNC_DOMAIN=anisynchub.com`, and register `https://anisynchub.com/auth/<provider>/callback` with MAL and AniList.
    Turn on Cloudflare Email Routing for `support@anisynchub.com` → the Proton inbox and send a test mail, then set
    `SUPPORT_EMAIL` in production. Free Proton plan for now, so replies come from the `@proton.me` address (user,
    2026-12-17). If the project grows, move the domain to Proton's custom-domain feature so replies come from
    `support@`: turn Email Routing off first (both need the domain's MX records), and keep Proton's DKIM CNAMEs
    "DNS only" in Cloudflare.
-3. [ ] **First deploy** (`docs/deploy.md`), with sign-up closed (`SIGNUP_ALLOWLIST`). Right after it: check the Kitsu login
+3. [x] **First deploy** (`docs/deploy.md`), with sign-up closed (`SIGNUP_ALLOWLIST`). *(Done 2026-12-18. Still to do: the
+   Cloudflare settings of `docs/deploy.md` section 3, the checks in section 6, and letting yourself in by allowlist.)* Right after it: check the Kitsu login
    and one full sync, because the new `AniSyncHub/0.1 (+repo URL)` User-Agent has not been tried against a real provider (Kitsu's
    bot protection refused the default agent before).
 4. [ ] **Restore drill** (`deploy/backup/restore-drill.sh`) and the monitoring accounts (Sentry, uptime check).
